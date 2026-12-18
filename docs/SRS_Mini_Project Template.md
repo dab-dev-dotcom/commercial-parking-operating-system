@@ -1,12 +1,13 @@
 # **SOFTWARE REQUIREMENTS SPECIFICATION (SRS)** 
 
-_Mini Project_ 
+_Student Mini Project_ 
 
 |**Project Title**|Commercial Parking Operations System|
 |---|---|
-|**Document Version**|1.1 Draft|
-|**Done by**|Dawood Abdul Basith J – 24BCS054|
-|**Date of Release**|18/12/2026|
+|**Document Version**|2.0 (MongoDB MERN Edition)|
+|**Team Members**|Dawood Abdul Basith J – 24BCS054<br>Kaphin Raj Velu G K – 24BCS121<br>Priyadharshan R – 24BCS417|
+|**Date of Release**|18/12/2026 (Updated from 03/08/2026 v1.0 Draft)|
+|**Team No**|18|
 
 
 
@@ -56,11 +57,15 @@ The Commercial Parking Operations System is a web-based application that enables
 
 - Express.js Documentation 
 
-- MySQL Documentation 
+- MongoDB 8.0 & Mongoose ODM Documentation
 
-- JWT Authentication Documentation 
+- Google Identity Services (OAuth 2.0) Documentation
 
-- API Documentation 
+- JWT Authentication (`jsonwebtoken`) Documentation
+
+- Selenium WebDriver & GitHub Actions CI/CD Documentation
+
+- REST API Documentation ([`CPOS_API_REVIEW.md`](CPOS_API_REVIEW.md))
 
 ### **2. Overall Description** 
 
@@ -90,11 +95,11 @@ The system provides the following major functions:
 
 - Dynamic Pricing 
 
-- Monthly and Corporate Pass Management 
+- Monthly and Corporate Pass Management (Planned / Schema-backed)
 
-- Digital Wallet Management 
+- Digital Valet Service and Key Dispatch
 
-- Customer Feedback and Loyalty Management 
+- Customer Feedback and Loyalty Management (Planned / Schema-backed)
 
 - Violation and Penalty Management 
 
@@ -119,16 +124,14 @@ The system provides the following major functions:
 
 |**Component**|**Technology**|
 |---|---|
-|**Frontend**|HTML5, TailwindCSS, JavaScript, React.js|
-|**Backend**|Node.js, Express.js|
-|**Database**|RDBMS - MySQL|
-|**Operating System**|Windows|
+|**Frontend**|React 19 (`^19.2.8`), Vite 8 (`^8.3.0`), HTML5, Vanilla CSS Design System, JavaScript|
+|**Backend**|Node.js 24+, Express 5 (`^5.3.0`), `bcrypt` (12 salt rounds), `express-rate-limit`|
+|**Database**|NoSQL - MongoDB 8.0+ with Mongoose ODM (`^9.13.6`) & atomic `Counter` sequences _(legacy SQL schemas archived in `database/`)_|
+|**Operating System**|Windows / Linux (GitHub Actions `ubuntu-latest` CI)|
 |**Browser**|Google Chrome, Microsoft Edge, Mozilla Firefox|
-|**APIs**|REST API, GraphQL, Payment Gateway API, QR Code Library|
-|**PDF Generation**|PDFKit (Node.js) or jsPDF|
-|**Invoice Export**|PDFKit|
-|**Report Export**|PDFKit|
-|**PDF Viewer**|Browser Built-in PDF Viewer|
+|**APIs & Auth**|REST API (27 endpoints across 5 route modules), JWT (HS256), Google OAuth 2.0 (`google-auth-library`), QR/OTP Pass Engine|
+|**Invoice / Report View**|Printable Digital Tax Invoice Modal & JSON Telemetry (Browser Print / Save to PDF)|
+|**Testing & CI**|Node.js `node --test` (`backend/test/smoke.test.js`), ESLint 10 + Vite Build, Selenium WebDriver (`tests/selenium/`), GitHub Actions (`mongo:8.0` service)|
 
 
 
@@ -194,11 +197,11 @@ This module allows users to securely register, log in, and access the system acc
 
 **FR-3.1.2:** The system shall validate password strength before account creation. 
 
-**FR-3.1.3:** The system shall authenticate users using email and password. 
+**FR-3.1.3:** The system shall authenticate users using email and password, as well as Google OAuth 2.0 Sign-In (`google-auth-library` verification).
 
-**FR-3.1.4:** The system shall redirect users to their respective dashboards based on their roles. 
+**FR-3.1.4:** The system shall redirect users to their respective dashboards based on their roles and preserve post-login target routes.
 
-**FR-3.1.5:** The system shall allow users to reset forgotten passwords. 
+**FR-3.1.5:** The system shall enforce IP rate limiting (`10` login attempts per `15` minutes; `5` registrations per `60` minutes) and log authentication events to the immutable audit trail. *(Self-service password reset remains a planned enhancement.)*
 
 #### **3.2 Parking Reservation Module** 
 
@@ -340,13 +343,13 @@ This module manages a virtual waiting queue when all parking slots are occupied.
 
 **FR-3.6.3:** The system shall automatically remove customers from the queue after successful booking or queue expiry. 
 
-#### **3.7 Digital Wallet Management** 
+#### **3.7 Digital Valet Service & Key Dispatch** 
 
 **Priority:** Medium 
 
 #### **Description:** 
 
-This module enables operators to manage wallet parking digitally by recording vehicle information and handling retrieval requests. 
+This module enables operators to manage valet parking digitally by recording key-tag information, physical slot assignments, and handling customer vehicle retrieval requests. 
 
 #### **Functional Requirements** 
 
@@ -388,7 +391,7 @@ This module provides operational and financial reports to managers and administr
 
 **FR-3.9.3:** The system shall display dashboard analytics. 
 
-**FR-3.9.4:** The system shall allow report export in PDF format. 
+**FR-3.9.4:** The system shall allow report viewing and printable browser export from the Executive Analytics & Invoice modals. 
 
 ### **4. External Interface Requirements** 
 
@@ -432,17 +435,15 @@ The following hardware is **not required** :
 
 The system interacts with the following software components: 
 
-|**Component**<br>MySQL|**Purpose**<br>Database Management|
+|**Component**|**Purpose**|
 |---|---|
-
-
-
-|REST API, GraphQL|Communication between frontend and backend efficiently|
-|---|---|
-|QR Code Library|QR code generation and scanning|
-|Payment Gateway|Online payment processing – Razor Pay|
-|Email API|Notifications and delivery|
-|JWT|User authentication and authorization|
+|**MongoDB 8.0 + Mongoose ODM**|Primary NoSQL document store, schema validation, partial unique indexes, and atomic counters|
+|**Express 5 REST API**|27 RESTful JSON endpoints across auth, bookings, operations, audit logs, and health routes|
+|**QR & OTP Pass Engine**|Dynamic entry QR token and 6-digit verification OTP generation/validation|
+|**Payment & Invoice Processor**|Simulated Card, UPI, and Net Banking settlement with sequential `INV-XXXXXX` tax invoices|
+|**Google Identity Services (GIS)**|OAuth 2.0 ID token verification via `google-auth-library`|
+|**JWT (`jsonwebtoken`) & `bcrypt`**|Stateless HS256 session tokens and salted password hashing (12 rounds)|
+|**Immutable Audit Logger (`auditLogger.js`)**|Write-ahead audit log persistence for `AUTH`, `BOOKINGS`, `OPERATIONS`, `PAYMENTS`, `VIOLATIONS`, and `SYSTEM` events|
 
 
 
@@ -474,9 +475,12 @@ The system uses the following communication protocols:
 
 #### **5.3 Security Requirements** 
 
-- Passwords shall be securely hashed using **bcrypt** . 
-
-- All communication shall use **HTTPS/TLS encryption** .  JWT shall be used for user authentication.  Role-Based Access Control **(RBAC)** shall **restrict** unauthorized access.  The system shall validate all user inputs to **prevent** SQL Injection and **Cross-Site Scripting** (XSS). 
+- Passwords shall be securely hashed using **bcrypt** (salt factor 12; 8–72 UTF-8 bytes).
+- All production communication shall use **HTTPS/TLS encryption**, with environment-driven CORS (`FRONTEND_URL`) and `20kb` JSON payload limits.
+- **JWT** (`HS256`) shall be used for stateless user authentication, paired with IP-based **rate limiting** (`express-rate-limit`).
+- **Role-Based Access Control (RBAC)** and per-user ownership checks shall restrict unauthorized cross-user and cross-role access.
+- The system shall validate all user inputs using **Mongoose schemas** and parameterized filters to prevent **NoSQL Injection** and **Cross-Site Scripting (XSS)**.
+- Security-sensitive operations shall be recorded in the immutable **`AuditLog`** collection (`auditlogs`). 
 
 #### **5.4 Maintainability and Scalability** 
 
@@ -490,37 +494,32 @@ The system uses the following communication protocols:
 
 - The system shall support future expansion to multiple locations. 
 
-## **6. Appendix: UML Diagrams** 
+## **6. Appendix: System, Database & Workflow Diagrams**
 
-Include visual UML models to support the functional requirements described above. Students should attach: 
+Architecture and database models are maintained as visual diagrams and verified implementation artifacts:
 
-- **Use Case Diagram (System boundary, actors, and use cases)** 
+- **System Architecture Diagram:** [`docs/images/system-architecture.png`](images/system-architecture.png)
+- **Database Architecture Diagram (MongoDB 8.0 / Mongoose):** [`docs/images/db-architecture.png`](images/db-architecture.png)
+- **Legacy Relational Schema Reference:** [`database/schema_srs.sql`](../database/schema_srs.sql) and [`database/schema.sql`](../database/schema.sql)
 
+### **Core Booking & Gate Entry Sequence**
 
+```mermaid
+sequenceDiagram
+    participant C as Customer (React UI)
+    participant API as Express 5 REST API
+    participant DB as MongoDB 8.0 (Mongoose)
+    participant OP as Parking Operator (Gate UI)
 
-<!-- Start of picture text -->
-## CPOS: Commercial Parking Operating System Workflow Diagram<br>‘Super Admin Branch Manager Parking Operator/ Attendant ‘Customer<br>[AdminSetup Workfiow | Management Workflow | Parking Operations Workflow | (a |<br>(seein) t<br>:<br>:<br>+ : 2, (Pre-Booking Workfiow)<br>< Update Slot State eet a<br>se<br>7 ~ x NO<br>Goaeaan) RES) :<br>item Tan Rind (Cheers) Geers Franca Wain), << cgps nO<br>a ‘ves<br>= Muli-Role Hierarchy<br>= Sontinge Peeaiiagr| |[__ _SaleEngeSye<br>Patines | Pag Ope ||| fexme)eare nf)<br><!-- End of picture text -->
-
-
-
-<!-- Start of picture text -->
-Customer Workflow Operator Workflow Manager Workflow Admin Workflow<br>Gast)Rageagh (town) eetesenatons Cton)<br>=. TateArrivalCs Monitor Live Gevreenat) | Configure(EiriMut-Tena<br>‘Spot Available?e NO. ‘Manage Parking Configure Global<br>‘YES ‘Join Virtual Queue | ‘Scan QR / Verify OTP Layout ‘System Settings<br>YES<br>Coa) <Reservation Valid?> , | = a | Genes<br>ee) (awatoonse)Validate&Asin St) (re(SEDEcupton Reports Reports Roestomssonseae<br>Make Payment ES Cae rgd ‘Manage Operator Handle Refund<br>peeksain)Cay (eae)Bi wey Accounts Requests: Generatets  Global<br>Pa<br>(este (Smin window) _) Request pdatez —— me<br>Yesin so ‘AvailableSlot State to)<br>Present QR Pass © © é<br><!-- End of picture text -->
-
-**• Activity Diagram (Step-by-step workflow for primary use cases)** 
-
-#### **• Sequence Diagram (Object interactions over time for key scenarios)** 
-
-
-
-<!-- Start of picture text -->
-COMMERCIAL PARKING OPERATING SYSTEM (CPOS) - UML SEQUENCE DIAGRAMS.<br>me i a 7 ba~~ — egle I ] fle fr ~~ i ae 4 a<br>ant r * a a<br>—— : 3 : 1 |<br><!-- End of picture text -->
-
-- **Entity-Relationship (ER) Diagram (Core domain entities and relationships)** 
-
-
-
-<!-- Start of picture text -->
-ee =<br>eee ne == i == =| euccomm |<br>= 5 oo ras en = 5 Berea rand |<br>seente ec ‘PARKING_SESSION . ed © + mePoRT (cones)<br>Cree == ‘= |, == “ee net | |<br>=a SasyrSfs| |Ss. =o Ne<br>Bieri oh ameeel Bele bees Seige ia<br><!-- End of picture text -->
+    C->>API: POST /api/bookings (JWT + slotId + window)
+    API->>DB: Overlap check + create Booking (CONFIRMED)
+    DB-->>API: Booking document + atomic booking_id
+    API-->>C: Booking confirmation + GET /api/operations/qr/:id (OTP/QR)
+    OP->>API: POST /api/operations/entry/verify (Booking ID / OTP)
+    API->>DB: Transition CONFIRMED -> ACTIVE, Slot -> OCCUPIED, write AuditLog
+    OP->>API: POST /api/operations/exit/verify (Booking ID)
+    API->>DB: Transition ACTIVE -> COMPLETED, Slot -> VACANT, write AuditLog
+```
 
 ## **7. Glossary & Acronyms** 
 

@@ -157,7 +157,7 @@ commercial-parking-operations-system/
 │   │   ├── ui-login.png                    # Enterprise sign-in & quick demo access screenshot
 │   │   └── ui-qr-pass.png                  # Smart entry QR & 6-digit OTP modal screenshot
 │   ├── CPOS_API_REVIEW.md                  # API & security architecture review
-│   ├── SRS_Student_Mini_Project Template.md# Full IEEE-style SRS specification
+│   ├── SRS_Mini_Project Template.md        # Full IEEE-style SRS specification
 │   ├── selenium_test_instructions.md       # Quick guide for Selenium WebDriver execution
 │   └── web_form.html                       # Local HTML copy of the Selenium demo form
 ├── tests/
@@ -604,7 +604,7 @@ I used **[CodeZero AI IDE (Code0)](https://marketplace.visualstudio.com/items?it
 ## Additional Documentation
 
 - [`docs/CPOS_API_REVIEW.md`](docs/CPOS_API_REVIEW.md) — API endpoints, authentication flow, and RBAC authorization review.
-- [`docs/SRS_Student_Mini_Project Template.md`](docs/SRS_Student_Mini_Project%20Template.md) — Complete Software Requirements Specification (SRS).
+- [`docs/SRS_Mini_Project Template.md`](docs/SRS_Mini_Project%20Template.md) — Complete Software Requirements Specification (SRS).
 - [`docs/selenium_test_instructions.md`](docs/selenium_test_instructions.md) — Setup and troubleshooting guide for Selenium WebDriver tests.
 - [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — GitHub Actions CI workflow definition.
 

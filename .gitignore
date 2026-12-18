@@ -7,4 +7,4 @@ build/
 coverage/
 *_db_backup.sql
 tests/selenium/*.png
-!.env.example
+Dawood Abdul Basith J_Technical_Assessment_Report.pdf
