@@ -316,7 +316,7 @@ Browser URL ──► resolveRoute() ──► { tab, authMode, raw } ──► 
 
 ---
 
-## 📊 Database Architecture & Data Integrity
+## Database Architecture & Data Integrity
 
 CPOS uses **MongoDB 8.0** with **Mongoose** schemas located in [`backend/src/models/`](backend/src/models/) and an atomic `counters` collection for numeric ID sequences (legacy SQL references are preserved under `database/`):
 
@@ -493,7 +493,7 @@ Runs headless by default (`HEADLESS=1`); set `HEADLESS=0` to watch Chrome execut
 
 ---
 
-## 🤖 AI Development Experience (CodeZero / Code0)
+## AI Development Experience (CodeZero / Code0)
 
 I used **[CodeZero AI IDE (Code0)](https://marketplace.visualstudio.com/items?itemName=frigga.code0)** by Frigga Labs inside VS Code during development. Using its repository-wide indexing and visual Git context (*"Context first. Then code."*), I explored cross-module dependencies before making changes and independently verified every output through automated API, build, and browser tests.
 
@@ -521,7 +521,7 @@ I used **[CodeZero AI IDE (Code0)](https://marketplace.visualstudio.com/items?it
 
 ---
 
-## ⚠️ Known Limitations
+## Known Limitations
 
 - **Single-Location Staff Assignment**: `PARKING_OPERATOR` and `BRANCH_MANAGER` roles are scoped to one `location_id` per user; multi-branch switching is not yet implemented.
 - **Static Floor Map Layout in UI**: `App.jsx` renders a 12-slot layout (`L1`) and does not yet fetch floor-specific slot lists dynamically from MongoDB (`L2` toggle shares the same 12-slot array).
@@ -530,7 +530,7 @@ I used **[CodeZero AI IDE (Code0)](https://marketplace.visualstudio.com/items?it
 
 ---
 
-## 📚 Additional Documentation
+## Additional Documentation
 
 - [`docs/CPOS_API_REVIEW.md`](docs/CPOS_API_REVIEW.md) — API endpoints, authentication flow, and RBAC authorization review.
 - [`docs/SRS_Student_Mini_Project Template.md`](docs/SRS_Student_Mini_Project%20Template.md) — Complete Software Requirements Specification (SRS).
