@@ -5,9 +5,9 @@ _Student Mini Project_
 |**Project Title**|Commercial Parking Operations System|
 |---|---|
 |**Document Version**|2.0 (MongoDB MERN Edition)|
-|**Team Members**|Dawood Abdul Basith J – 24BCS054<br>Kaphin Raj Velu G K – 24BCS121<br>Priyadharshan R – 24BCS417|
-|**Date of Release**|18/12/2026 (Updated from 03/08/2026 v1.0 Draft)|
-|**Team No**|18|
+|**Done By**|Dawood Abdul Basith J|
+|**Date of Release**|18/12/2026|
+
 
 
 
