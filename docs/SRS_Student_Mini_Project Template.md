@@ -4,7 +4,7 @@ _Mini Project_
 
 |**Project Title**|Commercial Parking Operations System|
 |---|---|
-|**Document Version**|1.0 Draft|
+|**Document Version**|1.1 Draft|
 |**Done by**|Dawood Abdul Basith J – 24BCS054|
 |**Date of Release**|18/12/2026|
 
