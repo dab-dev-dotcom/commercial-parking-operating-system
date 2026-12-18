@@ -85,39 +85,7 @@ CPOS addresses modern urban parking challenges: slot scarcity, entry bottlenecks
 
 ## 🗺️ System Architecture Diagram
 
-```
-+-----------------------------------------------------------------------------------+
-|                                 CLIENT BROWSER                                    |
-|   React (Vite) Single Page App + Plus Jakarta Sans + Modern Slate & Cobalt CSS    |
-|   History PushState Router | Live SVG Visualizer | QR Pass & Invoice Modals       |
-+-----------------------------------------------------------------------------------+
-                                   │           ▲
-                HTTPS / REST JSON  │           │  JWT Token + Telemetry
-                                   ▼           │
-+-----------------------------------------------------------------------------------+
-|                                EXPRESS.JS BACKEND                                 |
-|                                                                                   |
-|  [Rate Limiter] ---> [CORS & JSON Body Parser] ---> [JWT Auth Middleware]         |
-|  - Login: 10/15min                                  - Bearer Token Validation     |
-|  - Register: 5/hr                                   - Role Authorization Guards   |
-|                                                                                   |
-|  +--------------------+--------------------+--------------------+--------------+  |
-|  | Auth Routes        | Booking Routes     | Operations Routes  | Audit Logs   |  |
-|  | - Bcrypt / Google  | - Slot Locking     | - Gate Entry/Exit  | - Write-Ahead|  |
-|  | - Token Issuance   | - RBAC Filters     | - Queue / Valet    | - Immutable  |  |
-|  +--------------------+--------------------+--------------------+--------------+  |
-+-----------------------------------------------------------------------------------+
-                                   │           ▲
-                      Mongoose ODM │           │  Schema Validation
-                  & Atomic Counters│           │  & Indexed Queries
-                                   ▼           │
-+-----------------------------------------------------------------------------------+
-|                                MONGODB 8.0 DATABASE                               |
-|  - users                 - parkingslots       - bookings        - vehicles        |
-|  - virtualqueues         - valettasks         - violations      - invoices        |
-|  - payments              - auditlogs          - parkinglocations- counters        |
-+-----------------------------------------------------------------------------------+
-```
+![CPOS System Architecture](docs/images/system-architecture.png)
 
 ---
 
@@ -157,6 +125,9 @@ commercial-parking-operations-system/
 │   ├── schema_srs.sql                      # Full SRS-compliant relational schema (cpos_schema_test)
 │   └── schema.sql                          # Initial simplified baseline schema (cpos_db)
 ├── docs/
+│   ├── images/
+│   │   ├── db-architecture.png             # MongoDB 8.0 database schema diagram
+│   │   └── system-architecture.png         # MERN full-stack system architecture diagram
 │   ├── CPOS_API_REVIEW.md                  # API & security architecture review
 │   ├── SRS_Student_Mini_Project Template.md# Full IEEE-style SRS specification
 │   ├── selenium_test_instructions.md       # Quick guide for Selenium WebDriver execution
@@ -347,25 +318,9 @@ Browser URL ──► resolveRoute() ──► { tab, authMode, raw } ──► 
 
 ## 📊 Database Architecture & Data Integrity
 
-CPOS uses **MongoDB** with **Mongoose** schemas located in `backend/src/models/` (with legacy SQL references preserved under `database/`):
+CPOS uses **MongoDB 8.0** with **Mongoose** schemas located in [`backend/src/models/`](backend/src/models/) and an atomic `counters` collection for numeric ID sequences (legacy SQL references are preserved under `database/`):
 
-```text
-users (user_id, customer_id, full_name, email, role, account_status, location_id, ...)
-  ├──< vehicles (vehicle_id, customer_id, vehicle_number, vehicle_type, model)
-  ├──< bookings (booking_id, customer_id, vehicle_id, slot_id, location_id, booking_status, ...)
-  │      ├──< parkingsessions (session_id, booking_id, check_in_time, check_out_time, session_status)
-  │      ├──< qrverifications (qr_id, booking_id, qr_code, otp, expiry_time, verification_status)
-  │      ├──< payments (payment_id, booking_id, amount, tax, payment_method, payment_status)
-  │      ├──< invoices (invoice_id, booking_id, payment_id, invoice_number, total_amount)
-  │      └──< valettasks (valet_id, booking_id, customer_id, vehicle_id, key_tag_number, valet_status)
-  ├──< virtualqueues (queue_id, customer_id, user_id, location_id, queue_number, queue_status)
-  ├──< violations (violation_id, booking_id, customer_id, vehicle_number, fine_amount, penalty_status)
-  └──< auditlogs (audit_id, user_id, actor_email, module_name, action, ip_address, action_timestamp)
-
-parkinglocations ──< parkingslots (slot_id, location_id, floor_level, slot_number, slot_status, occupied)
-                 └──< pricingpolicies (pricing_policy_id, location_id, vehicle_type, hourly_rate, daily_rate)
-counters (_id, seq) — atomic numeric sequence generator
-```
+![CPOS Database Architecture](docs/images/db-architecture.png)
 
 ---
 
@@ -373,7 +328,7 @@ counters (_id, seq) — atomic numeric sequence generator
 
 ### Health Check Endpoints (`/api`)
 - `GET /api/health`: Verifies Express backend availability.
-- `GET /api/health/db`: Pings MongoDB (`mongoose.connection.db.admin().ping()`) to verify live database connectivity.
+- `GET /api/health/db`: Verifies live authenticated MongoDB connectivity (`listCollections()`).
 
 ### Authentication Endpoints (`/api/auth`)
 - `POST /register`: Registers customer account. *(Rate limited: 5/hr)*
