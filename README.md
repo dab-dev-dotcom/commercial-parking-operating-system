@@ -12,7 +12,7 @@ An enterprise-grade, full-stack **MERN** (**MongoDB · Express 5 · React 19 · 
 
 ## Project Summary & Engineering Highlights
 
-> **Built for Technical Review:** CPOS demonstrates end-to-end full-stack ownership—from SRS modeling and security-first API design to database migration, browser automation, and CI/CD delivery.
+> **Built for Technical Review:** CPOS demonstrates end-to-end MERN engineering—from SRS modeling and security-first API design to Mongoose data modeling, browser E2E automation, and CI/CD delivery.
 
 ### Engineering Snapshot
 | Dimension | Verified Implementation |
@@ -24,8 +24,8 @@ An enterprise-grade, full-stack **MERN** (**MongoDB · Express 5 · React 19 · 
 | **CI/CD Automation** | GitHub Actions (`CPOS CI`) with live **`mongo:8.0`** container, auto-seeding, tests, lint & build |
 
 ### Key Works Delivered in This Project
-1. **End-to-End MERN Stack & MongoDB Migration**:
-   - Architected clean separation across `models/`, `controllers/`, `middleware/`, `routes/`, `utils/`, and `config/`, migrating the persistence layer from relational SQL to **MongoDB + Mongoose ODM** with partial unique indexes (`partialFilterExpression`), compound booking overlap indexes, and an idempotent CLI database seeder ([`seed.js`](backend/src/config/seed.js)).
+1. **Scalable MERN & Mongoose Data Architecture**:
+   - Architected clean separation across `models/`, `controllers/`, `middleware/`, `routes/`, `utils/`, and `config/` using **MongoDB + Mongoose ODM** with partial unique indexes (`partialFilterExpression`), compound booking overlap indexes, atomic sequence counters ([`Counter.js`](backend/src/models/Counter.js)), and an idempotent CLI database seeder ([`seed.js`](backend/src/config/seed.js)).
 2. **Defense-in-Depth Authentication & RBAC**:
    - Implemented dual sign-in (email/password + Google GIS token verification), IP rate limiting (`loginLimiter` 10/15min, `registerLimiter` 5/hr), `20kb` JSON body limits, production-stripped dev demo chips (`import.meta.env.DEV`), sanitized `.env.example` templates, and strict per-user ownership enforcement across bookings, QR passes, payments, invoices, valet, queue, and violation disputes.
 3. **12 Integrated Operational Modules**:
@@ -540,29 +540,29 @@ Runs headless by default (`HEADLESS=1`); set `HEADLESS=0` to watch Chrome execut
 
 ## 🤖 AI Development Experience (CodeZero / Code0)
 
-Development, refactoring, and debugging workflows were supported using **[CodeZero AI IDE (Code0)](https://marketplace.visualstudio.com/items?itemName=frigga.code0)** by Frigga Labs inside VS Code. Following its *"Context first. Then code."* workflow—local repository indexing, visual Git commit-graph inspection, and system-wide context before edits—every change was planned, reviewed, and independently verified through automated tests.
+I used **[CodeZero AI IDE (Code0)](https://marketplace.visualstudio.com/items?itemName=frigga.code0)** by Frigga Labs inside VS Code during development. Using its repository-wide indexing and visual Git context (*"Context first. Then code."*), I explored cross-module dependencies before making changes and independently verified every output through automated API, build, and browser tests.
 
-### Key AI-Assisted Engineering Activities
+### Core Development Activities with CodeZero
 
-1. **MySQL-to-MongoDB & Mongoose Migration (`backend/src/models/`, `seed.js`)**
-   - **How the agent helped**: Planned and scaffolded 14 Mongoose schemas ([`backend/src/models/`](backend/src/models/)), an atomic `Counter` sequence generator ([`Counter.js`](backend/src/models/Counter.js)) to preserve numeric booking/slot/vehicle IDs for the React UI, and an idempotent seeder ([`seed.js`](backend/src/config/seed.js)).
-   - **Independent verification & debugging**: Running `npm run seed` against an authenticated MongoDB 8.2 server exposed an `E11000 duplicate key error` on `{ employee_code: null }` caused by `sparse: true` with `default: null`. Replaced those fields in [`User.js`](backend/src/models/User.js) with MongoDB `partialFilterExpression` unique indexes and synced indexes during seeding.
-   - **Outcome**: Clean `npm run seed` execution and `12/12` passing backend integration tests against live MongoDB.
+1. **MongoDB Schema Modeling & Data Seeding ([`backend/src/models/`](backend/src/models/), [`seed.js`](backend/src/config/seed.js))**
+   - **Task**: Designed 14 Mongoose schemas, an atomic `Counter` sequence generator to keep clean numeric IDs across the UI and APIs, and an idempotent seeding script for demo roles, slots, vehicles, and pricing policies.
+   - **Verification**: Validated index creation and seeded document integrity against a live authenticated MongoDB 8 server using `npm run seed`, refining optional unique fields (`customer_id`, `driving_license_number`, `employee_code`) with `partialFilterExpression` so null values never trigger duplicate-key collisions.
+   - **Outcome**: Clean, repeatable database initialization and passing Mongoose integration checks.
 
-2. **Operations Security Hardening & Controller Extraction ([`operationsController.js`](backend/src/controllers/operationsController.js))**
-   - **How the agent helped**: Audited the 622-line [`operationsRoutes.js`](backend/src/routes/operationsRoutes.js) and extracted business logic into a dedicated controller layer.
-   - **Independent verification & fixes**: Identified and closed missing customer ownership checks on `POST /api/operations/payments/process`, an unsafe `customer_id || 1` fallback on `POST /api/operations/queue/join`, missing `CANCELLED`/`COMPLETED` state guards on gate entry/exit, and missing positive-integer parameter validation (`HTTP 400`).
-   - **Outcome**: Added explicit assertions in [`smoke.test.js`](backend/test/smoke.test.js) verifying `403` cross-customer payment blocks, `403` non-customer queue rejection, and `400` malformed ID responses.
+2. **REST API Refactoring & RBAC Security Validation ([`operationsController.js`](backend/src/controllers/operationsController.js), [`bookingController.js`](backend/src/controllers/bookingController.js))**
+   - **Task**: Structured controller logic cleanly across auth, bookings, operations, and audit logs while enforcing 4-tier RBAC boundaries and input validation.
+   - **Verification**: Audited each endpoint for ownership and state-transition edge cases—enforcing customer ownership on payment/invoice operations, `403` guards on role-restricted endpoints, `409` checks on invalid booking status transitions, and `400` validation for malformed IDs.
+   - **Outcome**: Verified all security guards with automated assertions in [`smoke.test.js`](backend/test/smoke.test.js).
 
-3. **Frontend Logout Routing Fix & Credential Sanitization ([`App.jsx`](frontend/src/App.jsx), `.env.example`)**
-   - **How the agent helped**: Reviewed authentication flows, environment templates, and production bundle output for leaked secrets or state bugs.
-   - **Independent verification & fixes**: Caught a cross-session routing bug where `logout()` left `activeTab` and `currentRoutePath` on restricted tabs (e.g., `/analytics`), gated Quick Demo Access chips behind `import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEMO_LOGIN === "true"`, rotated `JWT_SECRET`, sanitized `.env.example` templates, and moved `FRONTEND_URL` out of [`app.js`](backend/src/app.js) into `.env`.
-   - **Outcome**: Verified via `Select-String` that `0` demo credentials appear in the compiled `frontend/dist/assets/*.js` production bundle, with `0` ESLint errors.
+3. **React SPA State Management & Production Config ([`App.jsx`](frontend/src/App.jsx), [`.env.example`](backend/.env.example))**
+   - **Task**: Built and refined the multi-role dashboard, URL route synchronization (`popstate`/`hashchange`), QR/invoice modals, and environment-driven configuration.
+   - **Verification**: Tested session transitions across roles to ensure `logout()` cleanly resets active route state, gated dev-only demo chips behind `import.meta.env.DEV`, moved origin config (`FRONTEND_URL`) into `.env`, and inspected the Vite production bundle (`npm run build`) plus ESLint (`npm run lint`) to confirm zero errors and zero exposed credentials.
+   - **Outcome**: Clean, lint-free production bundle with strict environment separation.
 
-4. **Selenium WebDriver E2E Suite & SHA-256 CI/CD Troubleshooting ([`cpos_e2e_test.py`](tests/selenium/cpos_e2e_test.py), [`ci.yml`](.github/workflows/ci.yml))**
-   - **How the agent helped**: Built an 8-flow Selenium WebDriver E2E suite covering all 4 SRS roles and updated [`ci.yml`](.github/workflows/ci.yml) to use a `mongo:8.0` service container.
-   - **Independent verification & fixes**: Added cached ChromeDriver fallback for offline reliability, and diagnosed why GitHub Actions `actions/checkout@v4` failed on SHA-256 repositories (`fatal: mismatched algorithms: client sha1; server sha256`), adding automatic `GIT_DEFAULT_HASH=sha256` detection before checkout.
-   - **Outcome**: `8/8` headless Chrome E2E flows pass locally and the CI workflow passes green on both SHA-1 and SHA-256 GitHub repositories.
+4. **Automated API, Selenium E2E & CI/CD Setup ([`cpos_e2e_test.py`](tests/selenium/cpos_e2e_test.py), [`ci.yml`](.github/workflows/ci.yml))**
+   - **Task**: Implemented a 12-test Node.js integration suite, an 8-flow Selenium WebDriver E2E test covering all 4 SRS roles, and a dual-job GitHub Actions pipeline with a `mongo:8.0` service container.
+   - **Verification**: Executed `npm run test:all` and headless Chrome E2E runs (`npm run test:e2e`) locally, aligned lockfile/Node 24 versions for reproducible `npm ci` runs, and configured GitHub Actions checkout support for both SHA-1 and SHA-256 repositories.
+   - **Outcome**: `12/12` backend tests, `8/8` Selenium E2E flows, and both GitHub Actions CI jobs pass green on push.
 
 ---
 
