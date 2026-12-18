@@ -1,13 +1,12 @@
 # **SOFTWARE REQUIREMENTS SPECIFICATION (SRS)** 
 
-_Student Mini Project_ 
+_Mini Project_ 
 
 |**Project Title**|Commercial Parking Operations System|
 |---|---|
 |**Document Version**|1.0 Draft|
-|**Team Members**|Dawood Abdul Basith J – 24BCS054<br>Kaphin Raj Velu G K – 24BCS121<br>Priyadharshan R – 24BCS417|
-|**Date of Release**|03/08/2026|
-|**Team No**|18|
+|**Done by**|Dawood Abdul Basith J – 24BCS054|
+|**Date of Release**|18/12/2026|
 
 
 
