@@ -10,11 +10,11 @@ An enterprise-grade, full-stack **MERN** (**MongoDB · Express 5 · React 19 · 
 
 ---
 
-## 🌟 Project Summary & Engineering Highlights
+## Project Summary & Engineering Highlights
 
 > **Built for Technical Review:** CPOS demonstrates end-to-end full-stack ownership—from SRS modeling and security-first API design to database migration, browser automation, and CI/CD delivery.
 
-### 📊 Engineering Snapshot
+### Engineering Snapshot
 | Dimension | Verified Implementation |
 | :--- | :--- |
 | **Tech Stack (MERN)** | **MongoDB 8.0 + Mongoose**, **Express 5**, **React 19 + Vite 8**, **Node.js 22** |
@@ -23,7 +23,7 @@ An enterprise-grade, full-stack **MERN** (**MongoDB · Express 5 · React 19 · 
 | **Automated Quality** | **12/12** backend `node --test` checks · **0** ESLint errors · **8/8** Selenium E2E browser flows |
 | **CI/CD Automation** | GitHub Actions (`CPOS CI`) with live **`mongo:8.0`** container, auto-seeding, tests, lint & build |
 
-### 🚀 Key Works Delivered in This Project
+### Key Works Delivered in This Project
 1. **End-to-End MERN Stack & MongoDB Migration**:
    - Architected clean separation across `models/`, `controllers/`, `middleware/`, `routes/`, `utils/`, and `config/`, migrating the persistence layer from relational SQL to **MongoDB + Mongoose ODM** with partial unique indexes (`partialFilterExpression`), compound booking overlap indexes, and an idempotent CLI database seeder ([`seed.js`](backend/src/config/seed.js)).
 2. **Defense-in-Depth Authentication & RBAC**:
