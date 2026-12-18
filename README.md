@@ -2,7 +2,7 @@
 
 [![CI Pipeline](https://github.com/dab-dev-dotcom/commercial-parking-operating-system/actions/workflows/ci.yml/badge.svg)](https://github.com/dab-dev-dotcom/commercial-parking-operating-system/actions)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Node.js](https://img.shields.io/badge/Node.js-22%2B-green.svg)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-24%2B-green.svg)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-19-blue.svg)](https://react.dev/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-8.0%2B-green.svg)](https://www.mongodb.com/)
 
@@ -17,7 +17,7 @@ An enterprise-grade, full-stack **MERN** (**MongoDB · Express 5 · React 19 · 
 ### Engineering Snapshot
 | Dimension | Verified Implementation |
 | :--- | :--- |
-| **Tech Stack (MERN)** | **MongoDB 8.0 + Mongoose**, **Express 5**, **React 19 + Vite 8**, **Node.js 22** |
+| **Tech Stack (MERN)** | **MongoDB 8.0 + Mongoose**, **Express 5**, **React 19 + Vite 8**, **Node.js 24** |
 | **API & Data Layer** | **27 REST endpoints** across 5 route modules · **14 Mongoose models** + atomic `Counter` sequences |
 | **Security & Auth** | **4-tier RBAC**, HS256 JWT + Google OAuth 2.0, `bcrypt` (12 rounds), rate limiting, env-driven CORS |
 | **Automated Quality** | **12/12** backend `node --test` checks · **0** ESLint errors · **8/8** Selenium E2E browser flows |
@@ -38,7 +38,7 @@ An enterprise-grade, full-stack **MERN** (**MongoDB · Express 5 · React 19 · 
 
 ## 📑 Table of Contents
 
-- [Project Summary & Engineering Highlights](#-project-summary--engineering-highlights)
+- [Project Summary & Engineering Highlights](#project-summary--engineering-highlights)
 - [Executive Summary & Architecture](#-executive-summary--architecture)
 - [System Architecture Diagram](#-system-architecture-diagram)
 - [Repository Structure](#-repository-structure)
@@ -540,7 +540,7 @@ Runs headless by default (`HEADLESS=1`); set `HEADLESS=0` to watch Chrome execut
 
 ## 🤖 AI Development Experience (CodeZero / Code0)
 
-Development and refactoring workflows were supported using **[CodeZero AI IDE (Code0)](https://marketplace.visualstudio.com/items?itemName=frigga.code0)** inside VS Code following a *"Context first. Then code."* approach—indexing repository history, tracing cross-file dependencies, planning edits, and independently verifying every change via automated tests.
+Development, refactoring, and debugging workflows were supported using **[CodeZero AI IDE (Code0)](https://marketplace.visualstudio.com/items?itemName=frigga.code0)** by Frigga Labs inside VS Code. Following its *"Context first. Then code."* workflow—local repository indexing, visual Git commit-graph inspection, and system-wide context before edits—every change was planned, reviewed, and independently verified through automated tests.
 
 ### Key AI-Assisted Engineering Activities
 
@@ -562,7 +562,9 @@ Development and refactoring workflows were supported using **[CodeZero AI IDE (C
 4. **Selenium WebDriver E2E Suite & SHA-256 CI/CD Troubleshooting ([`cpos_e2e_test.py`](tests/selenium/cpos_e2e_test.py), [`ci.yml`](.github/workflows/ci.yml))**
    - **How the agent helped**: Built an 8-flow Selenium WebDriver E2E suite covering all 4 SRS roles and updated [`ci.yml`](.github/workflows/ci.yml) to use a `mongo:8.0` service container.
    - **Independent verification & fixes**: Added cached ChromeDriver fallback for offline reliability, and diagnosed why GitHub Actions `actions/checkout@v4` failed on SHA-256 repositories (`fatal: mismatched algorithms: client sha1; server sha256`), adding automatic `GIT_DEFAULT_HASH=sha256` detection before checkout.
-   - **Outcome**: `8/8` headless Chrome E2E flows pass locally and the CI workflow supports both SHA-1 and SHA-256 GitHub repositories.---
+   - **Outcome**: `8/8` headless Chrome E2E flows pass locally and the CI workflow passes green on both SHA-1 and SHA-256 GitHub repositories.
+
+---
 
 ## ⚠️ Known Limitations
 
