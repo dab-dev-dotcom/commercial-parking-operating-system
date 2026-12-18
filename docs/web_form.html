@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Web form</title>
+  <meta charset="utf-8"/>
+  <style>
+    body {font-family: Arial, Helvetica, sans-serif;}
+    .wrapper {margin: 20px;}
+  </style>
+</head>
+<body>
+<div class="wrapper">
+  <h1>Web form</h1>
+
+  <form id="my-form" method="post" action="/selenium/web/form-submit">
+    <label for="my-text">Text input:</label>
+    <input type="text" name="my-text" id="my-text"/><br/><br/>
+
+    <label for="my-select">Select:</label>
+    <select name="my-select" id="my-select">
+      <option value="1">One</option>
+      <option value="2">Two</option>
+    </select><br/><br/>
+
+    <label>Checkboxes:</label>
+    <input type="checkbox" name="my-checkboxes" value="1"/> One
+    <input type="checkbox" name="my-checkboxes" value="2"/> Two
+    <br/><br/>
+
+    <label>Radio buttons:</label>
+    <input type="radio" name="my-radio" value="1"/> One
+    <input type="radio" name="my-radio" value="2"/> Two
+    <br/><br/>
+
+    <label for="my-textarea">Textarea:</label><br/>
+    <textarea name="my-textarea" id="my-textarea" rows="5" cols="30"></textarea>
+    <br/><br/>
+
+    <button type="submit">Submit</button>
+  </form>
+
+  <div id="message" style="margin-top:20px;"></div>
+
+  <script>
+    const form = document.getElementById('my-form');
+    const msg = document.getElementById('message');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      msg.textContent = 'Received!';
+    });
+  </script>
+</div>
+</body>
+</html>
+
