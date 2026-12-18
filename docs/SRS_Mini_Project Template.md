@@ -4,7 +4,7 @@ _Student Mini Project_
 
 |**Project Title**|Commercial Parking Operations System|
 |---|---|
-|**Document Version**|1.1.0 (MongoDB MERN Edition)|
+|**Document Version**|v1.1.0 (MongoDB MERN Edition)|
 |**Done By**|Dawood Abdul Basith J|
 |**Date of Release**|18/12/2026|
 
