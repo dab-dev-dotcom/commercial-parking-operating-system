@@ -1,6 +1,6 @@
 # Commercial Parking Operations System (CPOS)
 
-[![CI Pipeline](https://github.com/dawood-abdul-basith-j/commercial-parking-operations-system/actions/workflows/ci.yml/badge.svg)](https://github.com/dawood-abdul-basith-j/commercial-parking-operations-system/actions)
+[![CI Pipeline](https://github.com/dab-dev-dotcom/commercial-parking-operating-system/actions/workflows/ci.yml/badge.svg)](https://github.com/dab-dev-dotcom/commercial-parking-operating-system/actions)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-22%2B-green.svg)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-19-blue.svg)](https://react.dev/)
@@ -65,12 +65,13 @@ An enterprise-grade, full-stack **MERN** (**MongoDB · Express 5 · React 19 · 
 - [Installation & Local Deployment](#-installation--local-deployment)
 - [CI/CD Pipeline (GitHub Actions)](#-cicd-pipeline-github-actions)
 - [Testing & Quality Assurance](#-testing--quality-assurance)
+- [AI Development Experience (CodeZero / Code0)](#-ai-development-experience-codezero--code0)
 - [Known Limitations](#-known-limitations)
 - [Additional Documentation](#-additional-documentation)
 
 ---
 
-## 🏛️ Executive Summary & Architecture
+## Executive Summary & Architecture
 
 CPOS addresses modern urban parking challenges: slot scarcity, entry bottlenecks, unrecorded cash transactions, overstay compliance, and customer wait times. Built on the **MERN stack**, the system combines an asynchronous Node.js/Express REST API backend with a high-performance React (Vite) single-page application, backed by MongoDB and Mongoose ODM.
 
@@ -496,8 +497,8 @@ Continuous Integration is configured in [`.github/workflows/ci.yml`](.github/wor
 
 | Job | Runner & Working Dir | Key Steps & Validations |
 | :--- | :--- | :--- |
-| **`frontend`** *(Frontend lint and build)* | `ubuntu-latest`<br>`frontend/` | 1. Checks out repository (`actions/checkout@v4`).<br>2. Sets up **Node.js 22** with npm cache (`frontend/package-lock.json`).<br>3. Installs clean dependencies (`npm ci`).<br>4. Runs ESLint (`npm run lint`).<br>5. Builds production bundle (`npm run build`). |
-| **`backend`** *(Backend dependency, MongoDB test, and syntax checks)* | `ubuntu-latest`<br>`backend/`<br>+ **`mongo:8.0` service** | 1. Spins up a **`mongo:8.0`** service container (port `27017`) with `mongosh` ping health checks.<br>2. Sets CI env vars (`MONGODB_URI=mongodb://127.0.0.1:27017/cpos_test`, `NODE_ENV=test`, `CI=true`, `JWT_SECRET`).<br>3. Sets up **Node.js 22** with npm cache (`backend/package-lock.json`) and runs `npm ci`.<br>4. Seeds MongoDB (`npm run seed`).<br>5. Runs backend test suite (`npm test --if-present` → `node --test`).<br>6. Validates JavaScript syntax across all `.js` files (`node --check`). |
+| **`frontend`** *(Frontend lint and build)* | `ubuntu-latest`<br>`frontend/` | 1. Auto-detects SHA-256 vs SHA-1 (`GIT_DEFAULT_HASH=sha256` when `${#GITHUB_SHA} -eq 64`) and checks out repository (`actions/checkout@v4`).<br>2. Sets up **Node.js 22** with npm cache (`frontend/package-lock.json`).<br>3. Installs clean dependencies (`npm ci`).<br>4. Runs ESLint (`npm run lint`).<br>5. Builds production bundle (`npm run build`). |
+| **`backend`** *(Backend dependency, MongoDB test, and syntax checks)* | `ubuntu-latest`<br>`backend/`<br>+ **`mongo:8.0` service** | 1. Spins up a **`mongo:8.0`** service container (port `27017`) with `mongosh` ping health checks.<br>2. Sets CI env vars (`MONGODB_URI=mongodb://127.0.0.1:27017/cpos_test`, `NODE_ENV=test`, `CI=true`, `JWT_SECRET`) and auto-detects SHA-256 Git hash format.<br>3. Checks out repo, sets up **Node.js 22** (`backend/package-lock.json`), and runs `npm ci`.<br>4. Seeds MongoDB (`npm run seed`).<br>5. Runs backend test suite (`npm test --if-present` → `node --test`).<br>6. Validates JavaScript syntax across all `.js` files (`node --check`). |
 
 ---
 
@@ -536,6 +537,32 @@ python tests/selenium/web_form_test.py    # Standalone Selenium WebDriver smoke 
 Runs headless by default (`HEADLESS=1`); set `HEADLESS=0` to watch Chrome execute live.
 
 ---
+
+## 🤖 AI Development Experience (CodeZero / Code0)
+
+Development and refactoring workflows were supported using **[CodeZero AI IDE (Code0)](https://marketplace.visualstudio.com/items?itemName=frigga.code0)** inside VS Code following a *"Context first. Then code."* approach—indexing repository history, tracing cross-file dependencies, planning edits, and independently verifying every change via automated tests.
+
+### Key AI-Assisted Engineering Activities
+
+1. **MySQL-to-MongoDB & Mongoose Migration (`backend/src/models/`, `seed.js`)**
+   - **How the agent helped**: Planned and scaffolded 14 Mongoose schemas ([`backend/src/models/`](backend/src/models/)), an atomic `Counter` sequence generator ([`Counter.js`](backend/src/models/Counter.js)) to preserve numeric booking/slot/vehicle IDs for the React UI, and an idempotent seeder ([`seed.js`](backend/src/config/seed.js)).
+   - **Independent verification & debugging**: Running `npm run seed` against an authenticated MongoDB 8.2 server exposed an `E11000 duplicate key error` on `{ employee_code: null }` caused by `sparse: true` with `default: null`. Replaced those fields in [`User.js`](backend/src/models/User.js) with MongoDB `partialFilterExpression` unique indexes and synced indexes during seeding.
+   - **Outcome**: Clean `npm run seed` execution and `12/12` passing backend integration tests against live MongoDB.
+
+2. **Operations Security Hardening & Controller Extraction ([`operationsController.js`](backend/src/controllers/operationsController.js))**
+   - **How the agent helped**: Audited the 622-line [`operationsRoutes.js`](backend/src/routes/operationsRoutes.js) and extracted business logic into a dedicated controller layer.
+   - **Independent verification & fixes**: Identified and closed missing customer ownership checks on `POST /api/operations/payments/process`, an unsafe `customer_id || 1` fallback on `POST /api/operations/queue/join`, missing `CANCELLED`/`COMPLETED` state guards on gate entry/exit, and missing positive-integer parameter validation (`HTTP 400`).
+   - **Outcome**: Added explicit assertions in [`smoke.test.js`](backend/test/smoke.test.js) verifying `403` cross-customer payment blocks, `403` non-customer queue rejection, and `400` malformed ID responses.
+
+3. **Frontend Logout Routing Fix & Credential Sanitization ([`App.jsx`](frontend/src/App.jsx), `.env.example`)**
+   - **How the agent helped**: Reviewed authentication flows, environment templates, and production bundle output for leaked secrets or state bugs.
+   - **Independent verification & fixes**: Caught a cross-session routing bug where `logout()` left `activeTab` and `currentRoutePath` on restricted tabs (e.g., `/analytics`), gated Quick Demo Access chips behind `import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEMO_LOGIN === "true"`, rotated `JWT_SECRET`, sanitized `.env.example` templates, and moved `FRONTEND_URL` out of [`app.js`](backend/src/app.js) into `.env`.
+   - **Outcome**: Verified via `Select-String` that `0` demo credentials appear in the compiled `frontend/dist/assets/*.js` production bundle, with `0` ESLint errors.
+
+4. **Selenium WebDriver E2E Suite & SHA-256 CI/CD Troubleshooting ([`cpos_e2e_test.py`](tests/selenium/cpos_e2e_test.py), [`ci.yml`](.github/workflows/ci.yml))**
+   - **How the agent helped**: Built an 8-flow Selenium WebDriver E2E suite covering all 4 SRS roles and updated [`ci.yml`](.github/workflows/ci.yml) to use a `mongo:8.0` service container.
+   - **Independent verification & fixes**: Added cached ChromeDriver fallback for offline reliability, and diagnosed why GitHub Actions `actions/checkout@v4` failed on SHA-256 repositories (`fatal: mismatched algorithms: client sha1; server sha256`), adding automatic `GIT_DEFAULT_HASH=sha256` detection before checkout.
+   - **Outcome**: `8/8` headless Chrome E2E flows pass locally and the CI workflow supports both SHA-1 and SHA-256 GitHub repositories.---
 
 ## ⚠️ Known Limitations
 
