@@ -38,11 +38,38 @@ An enterprise-grade, full-stack **MERN** (**MongoDB · Express 5 · React 19 · 
 
 ---
 
+## Architecture & Live Application Showcase
+
+### System Architecture
+
+![CPOS System Architecture](docs/images/system-architecture.png)
+
+### Database Architecture
+
+CPOS uses **MongoDB 8.0** with **Mongoose** schemas in [`backend/src/models/`](backend/src/models/) and an atomic `counters` collection for sequential numeric IDs (legacy SQL schemas are archived under [`database/`](database/)).
+
+![CPOS Database Architecture](docs/images/db-architecture.png)
+
+### Main UI Screenshots
+
+| Customer Operations Dashboard & Floor Map (`/dashboard`) | Enterprise Sign-In & Role Quick-Access (`/login`) |
+| :---: | :---: |
+| ![CPOS Operations Dashboard](docs/images/ui-dashboard.png) | ![CPOS Sign-In Portal](docs/images/ui-login.png) |
+| **Smart Entry QR & 6-Digit OTP Modal (FR-3.3)** | **Super Administrator Immutable Audit Trail** |
+| ![CPOS QR Entry Pass Modal](docs/images/ui-qr-pass.png) | ![CPOS Immutable Audit Trail](docs/images/ui-audit-trail.png) |
+
+> **Watch it live:** Run `$env:HEADLESS="0"; npm run test:e2e` to see Chrome execute all 8 user-role workflows automatically.
+
+---
+
 ## 📑 Table of Contents
 
 - [Project Summary & Engineering Highlights](#project-summary--engineering-highlights)
+- [Architecture & Live Application Showcase](#architecture--live-application-showcase)
+  - [System Architecture](#system-architecture)
+  - [Database Architecture](#database-architecture)
+  - [Main UI Screenshots](#main-ui-screenshots)
 - [Executive Summary & Architecture](#-executive-summary--architecture)
-- [System Architecture Diagram](#-system-architecture-diagram)
 - [Repository Structure](#-repository-structure)
 - [Technical Stack & Infrastructure](#-technical-stack--infrastructure)
 - [Comprehensive Module Breakdown](#-comprehensive-module-breakdown)
@@ -60,14 +87,13 @@ An enterprise-grade, full-stack **MERN** (**MongoDB · Express 5 · React 19 · 
   - [12. Enterprise White & Blue 404 Overview & Incident Reporting](#12-enterprise-white--blue-404-overview--incident-reporting)
 - [URL Routing Architecture & Route Synchronization](#-url-routing-architecture--route-synchronization)
 - [Security & Defense-in-Depth Mechanisms](#-security--defense-in-depth-mechanisms)
-- [Database Architecture & Data Integrity](#database-architecture--data-integrity)
+- [Database Data Integrity & Legacy SQL Reference](#database-data-integrity--legacy-sql-reference)
 - [REST API Reference](#-rest-api-reference)
 - [Demo Personas & Test Credentials](#-demo-personas--test-credentials)
 - [Environment Configuration](#-environment-configuration)
 - [Installation & Local Deployment](#-installation--local-deployment)
 - [CI/CD Pipeline (GitHub Actions)](#-cicd-pipeline-github-actions)
 - [Testing & Quality Assurance](#-testing--quality-assurance)
-- [Screenshots & Live Demonstration](#screenshots--live-demonstration)
 - [AI Development Experience (CodeZero / Code0)](#ai-development-experience-codezero--code0)
 - [Known Limitations](#known-limitations)
 - [Additional Documentation](#additional-documentation)
@@ -84,12 +110,6 @@ CPOS addresses modern urban parking challenges: slot scarcity, entry bottlenecks
 2. **Deterministic State Machine**: Strictly enforced booking statuses (`PENDING` ➔ `CONFIRMED` ➔ `ACTIVE` ➔ `COMPLETED` / `CANCELLED`).
 3. **Resilient Browser History Management**: Full pathname and hash routing synchronization (`window.history.pushState` and `popstate` listeners) with role-preserving auth guards.
 4. **Defensive Security Perimeter**: Express rate limiters protecting authentication endpoints from brute force attacks, Mongoose schema validation and parameterized filters preventing injection, and bcrypt salt hashing.
-
----
-
-## 🗺️ System Architecture Diagram
-
-![CPOS System Architecture](docs/images/system-architecture.png)
 
 ---
 
@@ -339,11 +359,9 @@ Browser URL ──► resolveRoute() ──► { tab, authMode, raw } ──► 
 
 ---
 
-## Database Architecture & Data Integrity
+## Database Data Integrity & Legacy SQL Reference
 
-CPOS uses **MongoDB 8.0** with **Mongoose** schemas located in [`backend/src/models/`](backend/src/models/) and an atomic `counters` collection for numeric ID sequences (legacy SQL references are preserved under `database/`):
-
-![CPOS Database Architecture](docs/images/db-architecture.png)
+CPOS persists live application state in **MongoDB 8.0** via **Mongoose** schemas ([`backend/src/models/`](backend/src/models/)) with partial unique indexes (`partialFilterExpression`), compound booking overlap indexes, and an atomic `counters` collection for sequential numeric IDs (see the [Database Architecture diagram](#database-architecture) above). Legacy relational schemas (`schema.sql` and `schema_srs.sql`) remain archived under [`database/`](database/) for SRS traceability.
 
 ---
 
@@ -537,31 +555,7 @@ npm run test:e2e                          # Full CPOS end-to-end Selenium suite 
 python tests/selenium/web_form_test.py    # Standalone Selenium WebDriver smoke script
 ```
 
-Runs headless by default (`HEADLESS=1`); set `HEADLESS=0` to watch Chrome execute live.
-
----
-
-## Screenshots & Live Demonstration
-
-### 1. Enterprise Sign-In & Role-Based Quick Demo Access (`/login`)
-
-![CPOS Sign-In Portal](docs/images/ui-login.png)
-
-### 2. Customer Operations Dashboard & Live Floor Map (`/dashboard`)
-
-![CPOS Operations Dashboard](docs/images/ui-dashboard.png)
-
-### 3. Smart Entry QR Code & 6-Digit OTP Modal (FR-3.3)
-
-![CPOS QR Entry Pass Modal](docs/images/ui-qr-pass.png)
-
-### 4. Super Administrator Immutable Security Audit Trail
-
-![CPOS Immutable Audit Trail](docs/images/ui-audit-trail.png)
-
-### Live Automated End-to-End Walkthrough
-
-Watch Chrome execute all 8 user-role workflows live (login, floor-map selection, reservation, QR/OTP pass, cancellation, module routing, 404 recovery, Gate Scanner, Analytics, and Audit Trail):
+Runs headless by default (`HEADLESS=1`); set `HEADLESS=0` to watch Chrome execute live across all 8 user-role workflows (login, floor-map selection, reservation, QR/OTP pass, cancellation, module routing, 404 recovery, Gate Scanner, Analytics, and Audit Trail — previewed in [Main UI Screenshots](#main-ui-screenshots) above):
 
 ```powershell
 $env:HEADLESS="0"
